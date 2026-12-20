@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice in a drawing · VG Ships</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:#f5eedc;--ink:#1d2524;--pine:#1b413b;--amber:#efba7b;--parchment:#e4d4a9;--red:#b63321;
+  --bg:var(--paper);--fg:var(--ink);--accent:var(--pine);--button:var(--ink);--sub:#4b5450;--soft:#cbc8bf;--error:var(--red);
+  --xs:4px;--s:8px;--m:12px;--l:16px;--xl:24px;--xxl:32px;--big:48px;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,monospace;--radius:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:var(--ink);--fg:var(--paper);--sub:#dfd5bf;--soft:#585b51;--accent:var(--parchment);--button:var(--pine);--error:#ffb5ac}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1152px;margin:auto;padding:0 clamp(20px,4vw,48px) var(--xxl)}
+header,footer,.row,.logo,.bar{display:flex;align-items:center;justify-content:space-between;gap:var(--m)}
+header{padding:var(--xl) 0;border-bottom:1px solid var(--soft)}
+.logo{font-size:20px;letter-spacing:-.8px;font-weight:800;gap:var(--s)}
+.mark{letter-spacing:-2px;background:var(--amber);color:var(--ink);padding:var(--xs) var(--s);border-radius:7px;font-style:italic}
+.tag,.codeTitle,.mini,footer,.step{font:600 12px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.tag{color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);align-items:center;gap:clamp(32px,6vw,88px);padding:var(--big) 0}
+figure{margin:0;min-width:0}
+#stage{aspect-ratio:600/596;max-width:100%;background:var(--paper);border-radius:var(--xl);overflow:hidden}
+#stage svg{display:block}
+#data{margin:var(--m) auto 0;text-align:center;font:13px/1.5 var(--mono);color:var(--sub)}
+section{min-width:0}
+h1{font-size:clamp(46px,5.4vw,72px);line-height:.99;letter-spacing:-.066em;margin:0 0 var(--l);font-weight:750}
+h1 em{color:var(--accent)}
+p{margin:0}
+.intro{font-size:18px;line-height:1.45;color:var(--sub);max-width:43ch;margin-bottom:var(--xl)}
+button,summary,a{touch-action:manipulation;color:inherit}
+button,.save{cursor:pointer;display:flex;justify-content:center;align-items:center;gap:var(--s);background:transparent;border:1px solid var(--fg);padding:var(--m) var(--l);min-height:50px;border-radius:var(--radius);font:600 16px/1.25 "Helvetica Neue",Arial,sans-serif;text-decoration:none}
+.row>*{flex:1;white-space:nowrap}
+#record{background:var(--button);border-color:var(--button);color:var(--paper)}
+#record span:first-child{height:12px;width:12px;border-radius:50%;background:var(--amber)}
+#record.running{background:var(--red);border-color:var(--red)}
+#record.running span:first-child{border-radius:2px;background:white}
+.save{width:100%;background:var(--pine);border:0;color:var(--paper);font-size:17px;margin-top:var(--l);min-height:54px}
+.row svg,.save svg{width:20px;height:20px;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-width:1.9}
+.bar{gap:var(--s);min-height:48px;margin-top:var(--xs)}
+#notice,.hint{color:var(--sub);font-size:14px}
+#notice.bad{color:var(--error)}
+.textbtn{border:none;color:var(--accent);padding:0;min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.textbtn:disabled{display:none}
+#listen{white-space:nowrap}
+button:disabled,[aria-disabled=true]{cursor:progress;opacity:.55;pointer-events:none}
+details{border-top:1px solid var(--soft);border-bottom:1px solid var(--soft)}
+summary{min-height:48px;cursor:pointer;padding:var(--m) 0;font-weight:600}
+.details{padding:0 0 var(--l);font-size:14px}
+pre{font:13px/1.7 var(--mono);margin:0 0 var(--m);border-radius:var(--radius);background:var(--ink);color:var(--amber);padding:var(--l);white-space:pre-wrap;overflow-wrap:anywhere}
+.hint{margin-top:var(--m)}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+footer{padding-top:var(--s);border-top:1px solid var(--soft);color:var(--sub);flex-wrap:wrap}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(hover:hover){button:hover,.save:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}.textbtn:hover{box-shadow:none;color:var(--fg)}}
+@media(prefers-reduced-motion:no-preference){button,.save{transition:transform .12s ease-out}button:active,.save:active{transform:scale(.98)}}
+@media(max-width:850px){
+  .wrap{max-width:600px}
+  main{grid-template-columns:1fr;gap:var(--xl);padding:var(--xl) 0}
+  .intro{margin-bottom:var(--l);font-size:16px}
+  header{padding:var(--l) 0}
+  footer{gap:var(--xs)}
+  footer span{padding:var(--m) 0}
+  h1{font-size:clamp(42px,8.2vw,54px)}
+  .tag,.mini,footer{font-size:11px}
+  .row{gap:var(--s)}
+  #data{font-size:12px;letter-spacing:-.025em}
+  .row button{padding:var(--s);font-size:15px}
+}
+@media(max-width:370px){.tag{letter-spacing:0}.row button{font-size:14px}.row svg{display:none}.wrap{padding-inline:var(--m)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><span class="mark">VG</span> @vgships</div><span class="tag">Paper to demo &nbsp; / &nbsp; 01</span></header>
+<main>
+  <figure>
+    <div id="stage" aria-label="Interactive cassette" aria-busy="true"></div>
+    <figcaption id="data">Encoding a test melody…</figcaption>
+  </figure>
+  <section aria-labelledby="headline">
+    <h1 id="headline">A drawing<br>you can <em>hear.</em></h1>
+    <p class="intro">Play the cassette. Switch from 1 to 64 to hear the detail come back. Then put your voice in the drawing.</p>
+    <div class="row">
+      <button id="record" type="button"><span aria-hidden="true"></span><span id="recLabel">Record voice</span></button>
+      <button id="choose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Load audio</button>
+      <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac" hidden aria-label="Choose a local audio file">
+    </div>
+    <div class="bar"><p role="status" aria-live="polite" id="notice">Your audio stays on this device.</p><button id="listen" class="textbtn" type="button" disabled>Play source</button></div>
+    <details><summary>Where is the sound?</summary><div class="details">
+      <pre id="xml"></pre>
+      <p>One row describes a 64 ms slice. Each pair gives a frequency index and a signed strength. Every 32 ms a new slice starts. The player adds the overlapping slices back together.</p>
+      <p class="hint">The switch changes how many strong tones the player keeps in each slice. The file contains the same data in all three modes.</p>
+    </div></details>
+    <a id="save" class="save" download="Play-Me.svg" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save drawing as SVG</a>
+    <p class="hint">Open the saved file directly in desktop Chrome and press Play. Image previews stay silent. This SVG contains a script and up to six seconds of your audio.</p>
+    <button id="pair" class="textbtn" type="button" disabled>Save 1 → 64 comparison as WAV</button>
+  </section>
+</main>
+<footer><span>16 kHz mono &nbsp; / &nbsp; Local processing</span><a href="https://arxiv.org/html/2612.15631v1#S3.SS3" target="_blank" rel="noreferrer">Qwen-SVG · Section 3.3 &nbsp; ↗</a></footer>
+</div>
+<script>
+<!--CODE-->
+</script>
+</body></html>

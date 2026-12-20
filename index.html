@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice in a drawing · VG Ships</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:#f5eedc;--ink:#1d2524;--pine:#1b413b;--amber:#efba7b;--parchment:#e4d4a9;--red:#b63321;
+  --bg:var(--paper);--fg:var(--ink);--accent:var(--pine);--button:var(--ink);--sub:#4b5450;--soft:#cbc8bf;--error:var(--red);
+  --xs:4px;--s:8px;--m:12px;--l:16px;--xl:24px;--xxl:32px;--big:48px;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,monospace;--radius:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:var(--ink);--fg:var(--paper);--sub:#dfd5bf;--soft:#585b51;--accent:var(--parchment);--button:var(--pine);--error:#ffb5ac}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1152px;margin:auto;padding:0 clamp(20px,4vw,48px) var(--xxl)}
+header,footer,.row,.logo,.bar{display:flex;align-items:center;justify-content:space-between;gap:var(--m)}
+header{padding:var(--xl) 0;border-bottom:1px solid var(--soft)}
+.logo{font-size:20px;letter-spacing:-.8px;font-weight:800;gap:var(--s)}
+.mark{letter-spacing:-2px;background:var(--amber);color:var(--ink);padding:var(--xs) var(--s);border-radius:7px;font-style:italic}
+.tag,.codeTitle,.mini,footer,.step{font:600 12px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.tag{color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);align-items:center;gap:clamp(32px,6vw,88px);padding:var(--big) 0}
+figure{margin:0;min-width:0}
+#stage{aspect-ratio:600/596;max-width:100%;background:var(--paper);border-radius:var(--xl);overflow:hidden}
+#stage svg{display:block}
+#data{margin:var(--m) auto 0;text-align:center;font:13px/1.5 var(--mono);color:var(--sub)}
+section{min-width:0}
+h1{font-size:clamp(46px,5.4vw,72px);line-height:.99;letter-spacing:-.066em;margin:0 0 var(--l);font-weight:750}
+h1 em{color:var(--accent)}
+p{margin:0}
+.intro{font-size:18px;line-height:1.45;color:var(--sub);max-width:43ch;margin-bottom:var(--xl)}
+button,summary,a{touch-action:manipulation;color:inherit}
+button,.save{cursor:pointer;display:flex;justify-content:center;align-items:center;gap:var(--s);background:transparent;border:1px solid var(--fg);padding:var(--m) var(--l);min-height:50px;border-radius:var(--radius);font:600 16px/1.25 "Helvetica Neue",Arial,sans-serif;text-decoration:none}
+.row>*{flex:1;white-space:nowrap}
+#record{background:var(--button);border-color:var(--button);color:var(--paper)}
+#record span:first-child{height:12px;width:12px;border-radius:50%;background:var(--amber)}
+#record.running{background:var(--red);border-color:var(--red)}
+#record.running span:first-child{border-radius:2px;background:white}
+.save{width:100%;background:var(--pine);border:0;color:var(--paper);font-size:17px;margin-top:var(--l);min-height:54px}
+.row svg,.save svg{width:20px;height:20px;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-width:1.9}
+.bar{gap:var(--s);min-height:48px;margin-top:var(--xs)}
+#notice,.hint{color:var(--sub);font-size:14px}
+#notice.bad{color:var(--error)}
+.textbtn{border:none;color:var(--accent);padding:0;min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.textbtn:disabled{display:none}
+#listen{white-space:nowrap}
+button:disabled,[aria-disabled=true]{cursor:progress;opacity:.55;pointer-events:none}
+details{border-top:1px solid var(--soft);border-bottom:1px solid var(--soft)}
+summary{min-height:48px;cursor:pointer;padding:var(--m) 0;font-weight:600}
+.details{padding:0 0 var(--l);font-size:14px}
+pre{font:13px/1.7 var(--mono);margin:0 0 var(--m);border-radius:var(--radius);background:var(--ink);color:var(--amber);padding:var(--l);white-space:pre-wrap;overflow-wrap:anywhere}
+.hint{margin-top:var(--m)}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+footer{padding-top:var(--s);border-top:1px solid var(--soft);color:var(--sub);flex-wrap:wrap}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(hover:hover){button:hover,.save:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}.textbtn:hover{box-shadow:none;color:var(--fg)}}
+@media(prefers-reduced-motion:no-preference){button,.save{transition:transform .12s ease-out}button:active,.save:active{transform:scale(.98)}}
+@media(max-width:850px){
+  .wrap{max-width:600px}
+  main{grid-template-columns:1fr;gap:var(--xl);padding:var(--xl) 0}
+  .intro{margin-bottom:var(--l);font-size:16px}
+  header{padding:var(--l) 0}
+  footer{gap:var(--xs)}
+  footer span{padding:var(--m) 0}
+  h1{font-size:clamp(42px,8.2vw,54px)}
+  .tag,.mini,footer{font-size:11px}
+  .row{gap:var(--s)}
+  #data{font-size:12px;letter-spacing:-.025em}
+  .row button{padding:var(--s);font-size:15px}
+}
+@media(max-width:370px){.tag{letter-spacing:0}.row button{font-size:14px}.row svg{display:none}.wrap{padding-inline:var(--m)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><span class="mark">VG</span> @vgships</div><span class="tag">Paper to demo &nbsp; / &nbsp; 01</span></header>
+<main>
+  <figure>
+    <div id="stage" aria-label="Interactive cassette" aria-busy="true"></div>
+    <figcaption id="data">Encoding a test melody…</figcaption>
+  </figure>
+  <section aria-labelledby="headline">
+    <h1 id="headline">A drawing<br>you can <em>hear.</em></h1>
+    <p class="intro">Play the cassette. Switch from 1 to 64 to hear the detail come back. Then put your voice in the drawing.</p>
+    <div class="row">
+      <button id="record" type="button"><span aria-hidden="true"></span><span id="recLabel">Record voice</span></button>
+      <button id="choose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Load audio</button>
+      <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac" hidden aria-label="Choose a local audio file">
+    </div>
+    <div class="bar"><p role="status" aria-live="polite" id="notice">Your audio stays on this device.</p><button id="listen" class="textbtn" type="button" disabled>Play source</button></div>
+    <details><summary>Where is the sound?</summary><div class="details">
+      <pre id="xml"></pre>
+      <p>One row describes a 64 ms slice. Each pair gives a frequency index and a signed strength. Every 32 ms a new slice starts. The player adds the overlapping slices back together.</p>
+      <p class="hint">The switch changes how many strong tones the player keeps in each slice. The file contains the same data in all three modes.</p>
+    </div></details>
+    <a id="save" class="save" download="Play-Me.svg" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save drawing as SVG</a>
+    <p class="hint">Open the saved file directly in desktop Chrome and press Play. Image previews stay silent. This SVG contains a script and up to six seconds of your audio.</p>
+    <button id="pair" class="textbtn" type="button" disabled>Save 1 → 64 comparison as WAV</button>
+  </section>
+</main>
+<footer><span>16 kHz mono &nbsp; / &nbsp; Local processing</span><a href="https://arxiv.org/html/2612.15631v1#S3.SS3" target="_blank" rel="noreferrer">Qwen-SVG · Section 3.3 &nbsp; ↗</a></footer>
+</div>
+<script>
+// VG Ships · a local, partial implementation of Qwen-SVG, section 3.3.
+// https://arxiv.org/html/2612.15631v1#S3.SS3   Main component only.
+// This encoder uses peak scaling and keeps the strongest 64 nonzero bins.
+// These choices and our XML wrapper are specific to this experiment.
+function voiceCodec() {
+  const N=512, R=16000, LIMIT=64, W=2*N
+  // Eq. 2. Cache each windowed basis function only as needed on playback.
+  const vectors=[]
+  function basis(k){
+    if(!vectors[k]) {
+      const a=new Float64Array(W)
+      for(let i=0;i<W;i++)
+        a[i]=Math.sin(Math.PI*(i+.5)/W)*Math.cos(Math.PI/N*(i+.5+N/2)*(k+.5))
+      vectors[k]=a
+    }
+    return vectors[k]
+  }
+  function encode(x){
+    const pad=new Float64Array(x.length+3*N)
+    pad.set(x,N)
+    const rows=[]
+    for(let m=0;m<=Math.ceil(x.length/N);m++){
+      const bins=[]
+      let peak=0
+      for(let k=0;k<N;k++){
+        const b=basis(k)
+        let a=0
+        for(let j=0;j<W;j++) a+=pad[m*N+j]*b[j]
+        a*=2/N
+        peak=Math.max(peak,Math.abs(a))
+        bins.push([k,a])
+      }
+      const gain=peak<1e-8 ? -160 : Math.round(2000*Math.log10(peak))/100
+      // Invert the q9 mapping. Retain rank order so keep="1" is a genuine ablation.
+      const top=bins.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,LIMIT)
+        .map(([k,a])=>[k,Math.sign(a)*Math.min(9,Math.round(9*Math.sqrt(Math.abs(a)/10**(gain/20))))])
+        .filter(p=>p[1]!==0)
+      rows.push({m,gain,bins:top})
+    }
+    return {samples:x.length,rows}
+  }
+  function decode({samples,rows},keep=LIMIT){
+    const y=new Float32Array(samples)
+    for (const {m,gain,bins} of rows){
+      const start=(m-1)*N
+      const lo=Math.max(0,-start), hi=Math.min(W,samples-start)
+      for(const [k,q] of bins.slice(0,keep)){
+        // Eq. 3, then overlap-add. The start offset removes one leading hop.
+        const scale=Math.sign(q)*10**(gain/20)*(Math.abs(q)/9)**2
+        const v=basis(k)
+        for(let j=lo;j<hi;j++) y[start+j]+=scale*v[j]
+      }
+    }
+    let max=.98
+    for(const a of y) max=Math.max(max,Math.abs(a))
+    if(max>.98) for(let i=0;i<y.length;i++) y[i]*=.98/max
+    return y
+  }
+  function xml(data){
+    let s='<metadata>\n<voice xmlns="urn:vgships:q9" rate="16000" samples="'+data.samples+'">\n'
+    let base=0
+    data.rows.forEach(({m,gain,bins},i)=>{
+      if(!(i%16)) {
+        base=gain
+        if(i) s+='</block>\n'
+        s+='<block gainDb="'+base+'">\n'
+      }
+      s+='<cosine at="'+(m*N/R).toFixed(3)+'s" gainOffsetDb="'+
+         (gain-base).toFixed(2)+'" bins="'+bins.map(z=>z.join(':')).join(' ')+'"/>\n'
+    })
+    return s+'</block>\n</voice>\n</metadata>'
+  }
+  function read(root){
+    const ns='urn:vgships:q9'
+    const tag=(name)=>root.getElementsByTagNameNS(ns,name)
+    const samples=Number(tag('voice')[0].getAttribute('samples'))
+    const rows=Array.from(tag('cosine'),row=>{
+      const gain=Number(row.parentNode.getAttribute('gainDb'))+Number(row.getAttribute('gainOffsetDb'))
+      const m=Math.round(parseFloat(row.getAttribute('at'))*R/N)
+      const raw=row.getAttribute('bins').trim()
+      return {m,gain,bins:raw?raw.split(/\s+/).map(t=>t.split(':').map(Number)):[]}
+    })
+    return {samples,rows}
+  }
+  return {R,N,encode,decode,xml,read}
+}
+// Simple original electric-piano pattern for the no-mic demo.
+function chime(){
+  const x=new Float32Array(16000*2.6)
+  for(const [start,note] of [[.04,55],[.23,62],[.4,67],[.59,71],[.98,69],[1.16,74],[1.48,71],[1.49,62],[1.51,67]]){
+    const step=2*Math.PI*440*2**((note-69)/12)
+    for(let i=Math.round(start*16000);i<x.length;i++){
+      const t=i/16000-start,z=t*step
+      x[i]+=.29*Math.min(1,t*140)*Math.exp(-4.2*t)*(Math.sin(z)+.37*Math.sin(2.002*z)+.16*Math.sin(3.995*z))*Math.min(1,(x.length-i)/1400)
+    }
+  }
+  return x
+}
+
+function mountTape(root,codec){
+  const $=id=>root.querySelector('#'+id)
+  const audio=codec.read(root)
+  const modes=[1,8,64]
+  let keep=+root.getAttribute('keep')
+  if(!modes.includes(keep)) keep=64
+  const prefersReduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let ctx,src,raf,epoch=0
+  function setLabel(label){ $('playText').textContent=label }
+  function reset(){
+    epoch++
+    cancelAnimationFrame(raf)
+    if(src){ src.onended=null;try{src.stop()}catch{};src.disconnect();src=null }
+    setLabel('Play drawing')
+    $('playIcon').setAttribute('d','M195 436l18 11-18 11Z')
+    $('mouth').setAttribute('d','M261 287H339')
+    $('mouth').setAttribute('fill','none')
+    $('elapsed').setAttribute('x2','57')
+  }
+  function markMode(){
+    root.setAttribute('keep',keep)
+    for(const n of modes) {
+      const b=$('mode'+n)
+      b.setAttribute('aria-pressed',String(n===keep))
+      b.querySelector('rect').setAttribute('fill',n===keep?'#efba7b':'#f5eedc')
+    }
+  }
+  async function play(next){
+    const stopping=src&&next===undefined
+    reset()
+    if(stopping) return
+    if(next!==undefined){ keep=next;markMode() }
+    const token=epoch
+    try {
+      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)()
+      await ctx.resume()
+      if(token!==epoch) return
+      const y=codec.decode(audio,keep)
+      const buf=ctx.createBuffer(1,y.length,codec.R)
+      buf.getChannelData(0).set(y)
+      src=ctx.createBufferSource()
+      src.buffer=buf;src.connect(ctx.destination)
+      const start=ctx.currentTime
+      src.onended=()=>{ if(token===epoch) reset() }
+      src.start()
+      setLabel('Stop drawing')
+      $('playIcon').setAttribute('d','M194 438h18v18h-18Z')
+      if(prefersReduced.matches) return
+      const tick=()=>{
+        if(token!==epoch) return
+        const t=ctx.currentTime-start
+        let energy=0
+        const i=Math.max(0,Math.floor(t*codec.R))
+        for(let j=i;j<Math.min(i+460,y.length);j+=3) energy+=y[j]*y[j]
+        const height=3+25*Math.min(1,Math.sqrt(energy/153)*6.5)
+        $('elapsed').setAttribute('x2',57+486*Math.min(1,t/buf.duration))
+        $('mouth').setAttribute('fill','#1d2524')
+        $('mouth').setAttribute('d','M265 282Q300 '+(282-height*.48)+' 335 278Q300 '+(288+height*1.1)+' 265 278Z')
+        for(const x of [195,405]) $('reel'+x).setAttribute('transform','rotate('+(t*173)+' '+x+' 210)')
+        raf=requestAnimationFrame(tick)
+      }
+      tick()
+    }catch(e){reset();setLabel('Try Chrome')}
+  }
+  function wire(el,n){
+    el.addEventListener('click',()=>play(n))
+    el.addEventListener('keydown',e=>{
+      if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)play(n)}
+    })
+  }
+  markMode()
+  wire($('tape'))
+  wire($('mainPlay'))
+  for(const n of modes) wire($('mode'+n),n)
+  window.addEventListener('pagehide',reset)
+  return reset
+}
+function makeSVG(data,keep=64){
+  const codec=voiceCodec()
+  function reel(x){
+    return `<g transform="translate(${x} 210)">
+      <circle r="68" fill="#1d2524"/><circle r="59" fill="#696254"/>
+      <circle r="52" fill="#1d2524"/><circle r="44" fill="#f5eedc"/><circle r="29" fill="#1d2524"/>
+      <circle cx="-8" cy="-8" r="9" fill="#f5eedc"/><circle cx="9" cy="8" r="4" fill="#f5eedc"/>
+    </g>
+    <g id="reel${x}">${Array.from({length:8},(_,i)=>`<path d="M${x-3} 166h6v9h-6z" fill="#1d2524" transform="rotate(${45*i} ${x} 210)"/>`).join('')}</g>`
+  }
+  function screw(x,y){
+    return `<g transform="translate(${x} ${y})"><circle r="7" fill="#f5eedc" stroke="#1d2524" stroke-width="2.5"/><path d="M-4 0h8M0-4v8" stroke="#1d2524" stroke-width="2.5"/></g>`
+  }
+  // Standalone player only needs the inverse transform and metadata reader.
+  const reader=voiceCodec.toString().replace(/  function encode[\s\S]+?(?=  function decode)/,'').replace(/  function xml[\s\S]+?(?=  function read)/,'').replace('encode,decode,xml,read','decode,read')
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+  keep="${keep}"
+  width="100%" height="100%" viewBox="0 0 600 596" role="group" aria-labelledby="title desc">
+<title id="title">A drawing you can hear · VG Ships</title>
+<desc id="desc">Press Play to hear sound reconstructed from cosine coefficients. Choose one, eight or sixty-four components per frame to compare.</desc>
+<!-- VG Ships. Set keep to 1, 8 or 64 and reload to change the first playback.
+     Open this document directly in a browser. Image-only previews do not run scripts.
+     Based on Qwen-SVG section 3.3 (arXiv 2612.15631). Main component only. -->
+${codec.xml(data)}
+<style>
+  text{font-family:"Helvetica Neue",Arial,sans-serif;fill:#1d2524;pointer-events:none;user-select:none}
+  .mono{font-family:Menlo,Consolas,monospace;font-weight:bold}
+  [role="button"],#tape{cursor:pointer}
+  [role="button"]:focus-visible{outline:4px solid #1b413b;outline-offset:4px}
+  @media(hover:hover){[role="button"]:hover .border{stroke:#1b413b;stroke-width:5}}
+</style>
+<rect width="600" height="596" rx="28" fill="#f5eedc"/>
+<g id="tape" aria-hidden="true">
+<rect x="39" y="31" width="522" height="358" rx="31" fill="#1d2524"/>
+<rect x="39" y="22" width="522" height="354" rx="31" fill="#1b413b" stroke="#1d2524" stroke-width="7"/>
+<rect x="70" y="55" width="460" height="250" rx="17" fill="#f5eedc" stroke="#1d2524" stroke-width="5"/>
+<path d="M72 142H528V267H72Z" fill="#26564D"/>
+<path d="M72 142H528V154H72Z" fill="#A7462A"/>
+<path d="M72 154H528V161H72Z" fill="#efba7b"/>
+<path d="M72 142H528M72 267H528" stroke="#1d2524" stroke-width="4"/>
+<g transform="rotate(-4 304 98)">
+  <text x="300" y="119" text-anchor="middle" style="font-family:Georgia, serif;font-weight:600;font-style:italic;font-size:45px">voice memo</text>
+</g>
+<rect x="87" y="75" width="41" height="42" fill="#1d2524" rx="6"/>
+<text x="107" y="107" text-anchor="middle" style="font-weight:900;font-size:30px;fill:#f5eedc">A</text>
+<text x="509" y="105" text-anchor="end" class="mono" font-size="23">.SVG</text>
+<path d="M93 239v-25m13 25v-48m13 48v-33M481 239v-33m13 33v-48m13 48v-25" stroke="#f5eedc" stroke-width="6"/>
+${reel(195)}${reel(405)}
+<rect x="270" y="191" width="60" height="38" rx="12" fill="#1d2524"/>
+<path d="M282 204h36M282 216h36" stroke="#f5eedc" stroke-width="4" stroke-linecap="round"/>
+<path id="mouth" d="M261 287H339" stroke="#1d2524" stroke-width="8" stroke-linecap="round" fill="none"/>
+<path d="M123 375l18-49h318l18 49Z" fill="#e4d4a9" stroke="#1d2524" stroke-width="5" stroke-linejoin="round"/>
+<g fill="#1d2524"><circle cx="170" cy="350" r="12"/><circle cx="430" cy="350" r="12"/></g>
+<text x="300" y="358" text-anchor="middle" class="mono" font-size="23">@vgships</text>
+${screw(60,44)}${screw(540,44)}${screw(60,353)}${screw(540,353)}
+</g>
+<g id="mainPlay" role="button" tabindex="0">
+<rect x="43" y="407" width="514" height="79" rx="15" fill="#1d2524" stroke="#1d2524" stroke-width="3" class="border"/>
+<path id="playIcon" d="M195 436l18 11-18 11Z" fill="#efba7b"/>
+<text x="226" y="456" font-size="27" style="font-weight:700;fill:#f5eedc" id="playText">Play drawing</text>
+<line id="elapsed" x1="57" y1="481" x2="57" y2="481" stroke="#efba7b" stroke-width="5"/>
+</g>
+<text x="43" y="531" font-size="23" font-weight="700">Max. tones</text>
+<text x="43" y="555" font-size="21">per frame</text>
+${[1,8,64].map((n,i)=>`<g id="mode${n}" role="button" aria-label="Play with up to ${n} tones per frame" tabindex="0">
+<rect class="border" x="${191+i*126}" y="504" width="113" height="71" rx="13" stroke="#1d2524" stroke-width="3" fill="${n===keep?'#efba7b':'#f5eedc'}"/>
+<text x="${247.5+i*126}" y="550" text-anchor="middle" font-size="32" font-weight="800">${n}</text></g>`).join('')}
+<script><![CDATA[
+${reader}
+${mountTape.toString()}
+mountTape(document.documentElement,voiceCodec())
+]]></scr`+`ipt>
+</svg>`
+}
+
+const byId=id=>document.getElementById(id)
+const record=byId('record'), choose=byId('choose'), file=byId('file'), listen=byId('listen'), save=byId('save')
+const stage=byId('stage'), codec=voiceCodec(), R=codec.R, maxTime=6
+let ownedURL,raw,stopPlayer,rec,preview,sourceNode,exported,activeData
+function report(msg,error=false){
+  byId('notice').className=error?'bad':''
+  byId('notice').textContent=msg
+}
+function lock(mode){
+  const busy=mode!=='ready'
+  record.disabled=busy&&mode!=='mic'
+  record.classList.toggle('running',mode==='mic')
+  if(mode!=='mic') byId('recLabel').textContent='Record voice'
+  choose.disabled=busy
+  byId('pair').disabled=busy||!activeData
+  listen.disabled=busy||!raw
+  save.setAttribute('aria-disabled',String(busy||!ownedURL))
+  if(busy||!ownedURL)save.removeAttribute('href')
+  else save.href=ownedURL
+  stage.inert=busy
+  stage.setAttribute('aria-busy',String(busy))
+}
+function stopSource(){
+  if(sourceNode){
+    sourceNode.onended=null
+    try{sourceNode.stop()}catch{}
+    sourceNode.disconnect()
+    sourceNode=null
+  }
+  listen.textContent='Play source'
+}
+function stopAll(){stopSource();if(stopPlayer)stopPlayer()}
+function build(x,label){
+  const data=codec.encode(x),xml=makeSVG(data,64)
+  const parsed=new DOMParser().parseFromString(xml,'image/svg+xml')
+  if(parsed.querySelector('parsererror'))throw Error('Could not read SVG')
+  const root=parsed.documentElement
+  // Only locally generated markup with numeric audio data enters the preview.
+  root.querySelector('script').remove()
+  // Scope drawing styles to the artwork so they never alter the surrounding controls.
+  root.querySelector('style').textContent=root.querySelector('style').textContent
+    .replace('text{','#stage text{').replaceAll('[role="button"]','#stage [role="button"]')
+  stopAll()
+  stage.replaceChildren(document.importNode(root,true))
+  const picture=stage.firstElementChild
+  stopPlayer=mountTape(picture,codec)
+  raw=x
+  activeData=data
+  const peakRow=data.rows.reduce((a,b)=>a.gain>b.gain?a:b)
+  const sample=codec.xml(data).split('\n').find(l=>l.includes('at="'+(peakRow.m*codec.N/R).toFixed(3)+'s"'))
+  function update(){
+    const n=picture.getAttribute('keep')
+    exported=xml.replace('keep="64"','keep="'+n+'"')
+    const blob=new Blob([exported],{type:'image/svg+xml;charset=utf-8'})
+    if(ownedURL)URL.revokeObjectURL(ownedURL)
+    ownedURL=URL.createObjectURL(blob)
+    save.href=ownedURL
+    byId('data').textContent='Play-Me.svg  ·  '+(x.length/R).toFixed(2)+' s  ·  '+data.rows.length+' frames  ·  '+(blob.size/1024).toFixed(1)+' KiB'
+    byId('xml').textContent='<svg keep="'+n+'" …>\n'+(sample.length>100?sample.slice(0,98)+'…"/>':sample)
+  }
+  update()
+  picture.addEventListener('click',()=>{stopSource();update()})
+  picture.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){stopSource();update()}})
+  report(label)
+  lock('ready')
+}
+function fail(msg){lock('ready');report(msg,true)}
+async function loadClip(blob,type){
+  stopAll()
+  lock('busy')
+  report('Encoding up to six seconds locally…')
+  try{
+    if(!blob.size)throw Error('No audio was recorded. Try Load audio.')
+    if(blob.size>32*1024*1024)throw Error('Choose a short clip under 32 MB.')
+    const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext
+    const offline=new Offline(1,1,R)
+    const track=await offline.decodeAudioData(await blob.arrayBuffer())
+    const x=new Float32Array(Math.min(track.length,R*maxTime))
+    for(let c=0;c<track.numberOfChannels;c++){
+      const vals=track.getChannelData(c)
+      for(let i=0;i<x.length;i++) x[i]+=vals[i]/track.numberOfChannels
+    }
+    let peak=0
+    for(const value of x) peak=Math.max(peak,Math.abs(value))
+    if(peak<.0005)throw Error('Almost silent. Record closer to the mic.')
+    if(x.length<R/2)throw Error('Record at least half a second.')
+    const scale=Math.min(10,.8/peak)
+    for(let i=0;i<x.length;i++)x[i]*=scale
+    build(x,(track.length>x.length?'First six seconds ready.':type+' ready.')+' Try 1, then 64.')
+  }catch(e){
+    fail(e.message&&/^(Choose|Almost|Record|No audio)/.test(e.message)?e.message:'Couldn’t read that clip. Try a short WAV or MP3.')
+  }
+}
+choose.onclick=()=>file.click()
+file.onchange=()=>{const f=file.files[0];file.value='';if(f)loadClip(f,'Clip')}
+record.onclick=async()=>{
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  stopAll()
+  if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia){
+    fail('Mic unavailable. Try Chrome or load a voice memo.');return
+  }
+  let stream,interval,timer
+  lock('busy');report('Allow mic access to record, or load a clip instead.')
+  const release=()=>{
+    clearInterval(interval);clearTimeout(timer)
+    if(stream)stream.getTracks().forEach(t=>t.stop())
+    rec=null
+  }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})
+    rec=new MediaRecorder(stream)
+    const parts=[]
+    rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+    rec.onerror=()=>{if(rec)rec.onstop=null;release();fail('Recording failed. Try loading a voice memo.')}
+    rec.onstop=()=>{
+      const mime=rec.mimeType
+      release()
+      loadClip(new Blob(parts,{type:mime}),'Recording')
+    }
+    rec.start()
+    lock('mic')
+    report('Recording on this device. Stops at 6 seconds.')
+    const then=performance.now()
+    const drawTime=()=>byId('recLabel').textContent='Stop · '+Math.min(6,(performance.now()-then)/1000).toFixed(1)+' s'
+    drawTime();interval=setInterval(drawTime,100)
+    timer=setTimeout(()=>{if(rec&&rec.state==='recording')rec.stop()},maxTime*1000)
+  }catch{release();fail('Mic unavailable. Allow it in Chrome or use Load audio.')}
+}
+listen.onclick=async()=>{
+  if(sourceNode){stopSource();return}
+  if(stopPlayer)stopPlayer()
+  try{
+    preview=preview||new (window.AudioContext||window.webkitAudioContext)()
+    await preview.resume()
+    const buf=preview.createBuffer(1,raw.length,R)
+    buf.getChannelData(0).set(raw)
+    sourceNode=preview.createBufferSource();sourceNode.buffer=buf;sourceNode.connect(preview.destination)
+    sourceNode.onended=stopSource;sourceNode.start()
+    listen.textContent='Stop source'
+  }catch{stopSource();report('Could not play. Try Chrome.',true)}
+}
+window.addEventListener('pagehide',()=>{
+  if(rec&&rec.state==='recording')rec.stop()
+  stopAll()
+})
+lock('busy')
+try{build(chime(),'Test melody loaded. Record up to 6 seconds.')}
+catch{fail('Could not start the demo. Open it directly in Chrome.')}
+
+// For the editor, export exactly what the player reconstructs in each mode.
+// The drawing itself contains no WAV. This comparison is a separate download.
+function wavPair(data){
+  const y1=codec.decode(data,1),y2=codec.decode(data,64)
+  const gap=R*.65
+  const n=y1.length+gap+y2.length
+  const out=new ArrayBuffer(44+2*n),dv=new DataView(out)
+  const word=(i,s)=>{for(let j=0;j<s.length;j++)dv.setUint8(i+j,s.charCodeAt(j))}
+  const u32=(i,v)=>dv.setUint32(i,v,true)
+  const i16=(i,v)=>dv.setInt16(i,v,true)
+  word(0,'RIFF');u32(4,36+2*n);word(8,'WAVE');word(12,'fmt ');u32(16,16)
+  i16(20,1);i16(22,1);u32(24,R);u32(28,R*2);i16(32,2);i16(34,16)
+  word(36,'data');u32(40,n*2)
+  for(const [y,offset] of [[y1,0],[y2,y1.length+gap]]){
+    for(let i=0;i<y.length;i++)i16(44+(offset+i)*2,Math.round(y[i]*32767))
+  }
+  return new Blob([out],{type:'audio/wav'})
+}
+function exportPair(){
+  if(!activeData)return
+  const a=document.createElement('a')
+  const url=URL.createObjectURL(wavPair(activeData))
+  a.download='VG-Ships-1-then-64.wav'
+  a.href=url
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+byId('pair').onclick=exportPair
+
+</script>
+</body></html>
